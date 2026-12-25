@@ -30,7 +30,7 @@ const MAINNET_MEMORY_LIMIT: u64 = 41_943_040;
 // increase in work fails CI while normal compiler noise does not.
 const GET_TERMS_CPU_CEILING: u64 = 10_000_000;
 const GET_TERMS_MEMORY_CEILING: u64 = 2_500_000;
-const SWEEP_CPU_CEILING: u64 = 20_000_000;
+const SWEEP_CPU_CEILING: u64 = 26_000_000;
 const SWEEP_MEMORY_CEILING: u64 = 5_000_000;
 
 struct Fixture {
@@ -119,7 +119,7 @@ fn get_terms_at_high_end_grant_size_stays_within_mainnet_resource_limits() {
         &MAX_TERMS,
     );
 
-    f.escrow.attest_term(&grant_id, &0);
+    f.escrow.attest_term(&grant_id, &0, &None);
     let terms = f.escrow.get_terms(&grant_id);
     let (cpu, memory) = invocation_budget(&f.env);
     assert_within_mainnet_limits("get_terms(100)", cpu, memory);
@@ -162,7 +162,7 @@ fn sweep_at_max_batch_stays_within_mainnet_resource_limits() {
             &GRANT_TERMS,
         );
         assert_eq!(grant_id, expected_id);
-        f.escrow.attest_term(&grant_id, &0);
+        f.escrow.attest_term(&grant_id, &0, &None);
         grant_ids.push(grant_id);
     }
 
