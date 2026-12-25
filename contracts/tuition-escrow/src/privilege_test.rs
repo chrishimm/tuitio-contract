@@ -141,7 +141,7 @@ fn unprivileged_caller_cannot_attest_a_term() {
     let attacker = Address::generate(&f.env);
 
     f.authorize_escrow(&attacker, "attest_term", (grant_id, 0u32).into_val(&f.env));
-    assert_unauthorized!(f.escrow.attest_term(&grant_id, &0));
+    assert_unauthorized!(f.escrow.attest_term(&grant_id, &0, &None));
 
     assert_eq!(
         f.escrow.get_term(&grant_id, &0).status,
@@ -154,7 +154,7 @@ fn unprivileged_caller_cannot_attest_a_term() {
 fn unprivileged_caller_cannot_dispute_for_the_sponsor() {
     let f = setup();
     let grant_id = f.create();
-    f.escrow.attest_term(&grant_id, &0);
+    f.escrow.attest_term(&grant_id, &0, &None);
     let attacker = Address::generate(&f.env);
 
     f.authorize_escrow(&attacker, "dispute_term", (grant_id, 0u32).into_val(&f.env));
@@ -171,7 +171,7 @@ fn unprivileged_caller_cannot_dispute_for_the_sponsor() {
 fn unprivileged_caller_cannot_resolve_a_dispute_as_admin() {
     let f = setup();
     let grant_id = f.create();
-    f.escrow.attest_term(&grant_id, &0);
+    f.escrow.attest_term(&grant_id, &0, &None);
     f.escrow.dispute_term(&grant_id, &0);
     let attacker = Address::generate(&f.env);
     let payout_before = f.token.balance(&f.school_payout);
@@ -275,7 +275,7 @@ fn permissionless_settlement_pays_only_the_registered_payout() {
     let payout_before = f.token.balance(&f.school_payout);
 
     let first = f.create();
-    f.escrow.attest_term(&first, &0);
+    f.escrow.attest_term(&first, &0, &None);
     f.advance(WINDOW + 1);
     f.authorize_escrow(&attacker, "release_term", (first, 0u32).into_val(&f.env));
     f.escrow.release_term(&first, &0);
@@ -288,7 +288,7 @@ fn permissionless_settlement_pays_only_the_registered_payout() {
 
     f.env.mock_all_auths();
     let second = f.create();
-    f.escrow.attest_term(&second, &0);
+    f.escrow.attest_term(&second, &0, &None);
     f.advance(WINDOW + 1);
     f.authorize_escrow(&attacker, "sweep", (vec![&f.env, second],).into_val(&f.env));
     let released = f.escrow.sweep(&vec![&f.env, second]);
@@ -348,9 +348,9 @@ fn escalation_sequence_leaves_roles_and_balances_unchanged() {
     // Prepare the states each privileged call needs to reach its auth check.
     let active = f.create();
     let attested = f.create();
-    f.escrow.attest_term(&attested, &0);
+    f.escrow.attest_term(&attested, &0, &None);
     let disputed = f.create();
-    f.escrow.attest_term(&disputed, &0);
+    f.escrow.attest_term(&disputed, &0, &None);
     f.escrow.dispute_term(&disputed, &0);
 
     let config_before = f.escrow.get_config();
@@ -396,7 +396,7 @@ fn escalation_sequence_leaves_roles_and_balances_unchanged() {
     ));
 
     f.authorize_escrow(&attacker, "attest_term", (active, 0u32).into_val(&f.env));
-    assert_unauthorized!(f.escrow.attest_term(&active, &0));
+    assert_unauthorized!(f.escrow.attest_term(&active, &0, &None));
 
     f.authorize_escrow(&attacker, "dispute_term", (attested, 0u32).into_val(&f.env));
     assert_unauthorized!(f.escrow.dispute_term(&attested, &0));
