@@ -106,7 +106,7 @@ impl Fixture<'_> {
 fn reads_extend_term_and_instance_ttls_at_thresholds() {
     let f = setup();
     let grant_id = f.create();
-    f.escrow.attest_term(&grant_id, &0);
+    f.escrow.attest_term(&grant_id, &0, &None);
 
     assert_eq!(
         f.ttls(grant_id),
@@ -143,7 +143,7 @@ fn reads_extend_term_and_instance_ttls_at_thresholds() {
 fn periodic_reads_keep_grant_term_and_instance_alive_for_three_years() {
     let f = setup();
     let grant_id = f.create();
-    f.escrow.attest_term(&grant_id, &0);
+    f.escrow.attest_term(&grant_id, &0, &None);
 
     for _ in 0..(365 * 3 / 20) {
         f.advance_ledgers(DAY_IN_LEDGERS * 20);
@@ -170,7 +170,7 @@ fn periodic_reads_keep_grant_term_and_instance_alive_for_three_years() {
 fn config_reads_keep_instance_ttl_extended() {
     let f = setup();
     let grant_id = f.create();
-    f.escrow.attest_term(&grant_id, &0);
+    f.escrow.attest_term(&grant_id, &0, &None);
 
     // Cross the instance threshold without touching the grant first, so the
     // config read is what refreshes the instance TTL.
