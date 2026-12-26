@@ -38,8 +38,8 @@ Generated from `institution_registry.wasm`.
 
 | Summary | |
 |---|---|
-| Entrypoints | 16 |
-| Types | 3 |
+| Entrypoints | 17 |
+| Types | 4 |
 | Error enums | 1 |
 | Events | 9 |
 
@@ -303,6 +303,28 @@ Result&lt;`()`, [`RegistryError`](#errors-institution-registry-registryerror)&gt
 
 **Errors** — [1 `AlreadyInitialized`](#error-institution-registry-registryerror-1), [2 `NotInitialized`](#error-institution-registry-registryerror-2), [3 `NotAdmin`](#error-institution-registry-registryerror-3), [4 `InstitutionNotFound`](#error-institution-registry-registryerror-4), [5 `InstitutionExists`](#error-institution-registry-registryerror-5), [6 `InvalidStatus`](#error-institution-registry-registryerror-6), [7 `InvalidMetadata`](#error-institution-registry-registryerror-7), [8 `NoPendingAdmin`](#error-institution-registry-registryerror-8)
 
+<a id="entry-institution-registry-stats"></a>
+#### `institution_registry.stats`
+
+```text
+stats() -> RegistryStats
+```
+
+Headline registry counters in one cheap read.
+
+`total_count` matches [`InstitutionRegistry::count`]; `verified_count`
+counts institutions currently in `Verified` status. Pending and
+suspended institutions count toward the total but not toward
+`verified_count`.
+
+| Parameter | Type | Description |
+|---|---|---|
+| — | — | No parameters. |
+
+**Returns**
+
+[`RegistryStats`](#type-institution-registry-registrystats)
+
 <a id="entry-institution-registry-suspend"></a>
 #### `institution_registry.suspend`
 
@@ -419,6 +441,16 @@ A school, university, or training provider eligible to receive tuition.
 | `registered_at` | `u64` | Ledger timestamp at registration. |
 | `status` | [`InstitutionStatus`](#type-institution-registry-institutionstatus) | — |
 
+<a id="type-institution-registry-registrystats"></a>
+#### Struct `RegistryStats`
+
+Headline counters for the registry, returned by a single view call.
+
+| Field | Type | Description |
+|---|---|---|
+| `total_count` | `u32` | Number of institutions ever registered, matching `count`. |
+| `verified_count` | `u32` | Number of institutions currently in `Verified` status. |
+
 <a id="type-institution-registry-institutionstatus"></a>
 #### Enum `InstitutionStatus`
 
@@ -443,6 +475,7 @@ registry admin can move an institution to `Verified`, and only a
 | `PendingAdmin` | `()` | Address invited to take over administration, pending its acceptance. |
 | `Institution` | `address` | Institution record, keyed by the institution's controlling address. |
 | `Count` | `()` | Monotonic count of registered institutions. |
+| `VerifiedCount` | `()` | Current number of institutions in `Verified` status. |
 | `InstitutionAt` | `u32` | Institution address by registration position, so the registry can be<br>walked without loading every record. |
 
 <a id="errors-institution-registry"></a>

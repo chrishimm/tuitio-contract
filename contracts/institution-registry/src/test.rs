@@ -704,6 +704,15 @@ fn stats_agree_with_count_and_verified_flags() {
     assert_eq!(stats.total_count, client.count());
     assert_eq!(stats.total_count, 4);
     assert_eq!(stats.verified_count, 2);
+
+    // Suspension carries a 24-hour appeal window during which is_verified
+    // still reports true, so step past it before comparing the flags with the
+    // counters. verified_count drops at suspension time, which is what makes
+    // the counter and the flag disagree until the window closes.
+    let mut info = env.ledger().get();
+    info.timestamp += 86401;
+    env.ledger().set(info);
+
     assert!(!client.is_verified(&first));
     assert!(client.is_verified(&second));
     assert!(client.is_verified(&third));
